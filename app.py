@@ -2,17 +2,17 @@ import os
 import subprocess
 import uuid
 from flask import Flask, request, send_file, jsonify
-from flask_cors import CORS  # <- para permitir llamadas desde GitHub Pages
+from flask_cors import CORS  # <- IMPORTANTE
 
 app = Flask(__name__)
-CORS(app)  # permite requests desde cualquier origen (luego lo puedes limitar)
+CORS(app)  # <- IMPORTANTE, permite que la página en GitHub haga requests
 
 UPLOAD_FOLDER = "uploads"
 OUTPUT_FOLDER = "outputs"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(OUTPUT_FOLDER, exist_ok=True)
 
-LIBREOFFICE_CMD = "soffice"  # o "libreoffice" según tu sistema
+LIBREOFFICE_CMD = "soffice"  # o "libreoffice" según el servidor
 
 def convertir_con_libreoffice(input_path, output_format):
     cmd = [
@@ -35,6 +35,10 @@ def convertir_con_libreoffice(input_path, output_format):
     if os.path.exists(output_path):
         return output_path
     return None
+
+@app.route("/")
+def home():
+    return "OK"  # Para probar rápido que Render sí responde
 
 @app.route("/convert", methods=["POST"])
 def convert():
@@ -71,5 +75,6 @@ def convert():
     )
 
 if __name__ == "__main__":
+    # MUY IMPORTANTE para Render:
     port = int(os.environ.get("PORT", 5000))
-    app.run(debug=True, host="0.0.0.0", port=port)
+    app.run(debug=False, host="0.0.0.0", port=port)
